@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eGrocery Store</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="images/fav-icon.png" />
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css"
+        integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ── Toast ───────────────────────────────── */
+        #soap-toast {
+            position: fixed; bottom: 28px; right: 28px;
+            background: #1b1d1f; color: #fff;
+            padding: 14px 18px; border-radius: 12px;
+            font-family: Poppins, sans-serif; font-size: 0.82rem;
+            max-width: 300px; z-index: 9999;
+            opacity: 0; transform: translateY(16px);
+            transition: opacity .3s ease, transform .3s ease;
+            border-left: 4px solid #4eb060; pointer-events: none;
+        }
+        #soap-toast.show  { opacity: 1; transform: translateY(0); }
+        #soap-toast.error { border-left-color: #ff6c57; }
+        #soap-toast .t-label {
+            font-size: 0.68rem; font-weight: 700; letter-spacing: .8px;
+            text-transform: uppercase; color: #4eb060; margin-bottom: 3px;
+        }
+        #soap-toast.error .t-label { color: #ff6c57; }
+        #soap-toast .t-msg { color: #ccc; line-height: 1.4; }
+
+        /* ── SOAP Log Panel ──────────────────────── */
+        #soap-log-panel {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #0d0e10; color: #a8ff78;
+            font-family: 'Courier New', monospace; font-size: 0.71rem;
+            border-top: 2px solid #4eb060; z-index: 9998;
+            max-height: 0; overflow: hidden;
+            transition: max-height .4s ease;
+        }
+        #soap-log-panel.open { max-height: 280px; overflow-y: auto; padding: 12px 18px 18px; }
+        #soap-log-btn {
+            position: fixed; bottom: 28px; left: 28px;
+            background: #1b1d1f; color: #4eb060;
+            border: 1px solid #4eb060; padding: 8px 14px;
+            border-radius: 8px; font-family: monospace; font-size: 0.73rem;
+            cursor: pointer; z-index: 9999; letter-spacing: .5px;
+        }
+        #soap-log-btn:hover { background: #2a2d2f; }
+        #soap-log-content { white-space: pre-wrap; word-break: break-all; line-height: 1.6; }
+        .log-sep   { color: #555; border: none; border-top: 1px solid #222; margin: 6px 0; }
+        .log-req   { color: #78c8ff; }
+        .log-res   { color: #a8ff78; }
+        .log-title { color: #fff; font-weight: bold; }
+        .log-err   { color: #ff6c57; }
+
+        /* ── Cart btn states ─────────────────────── */
+        .cart-btn.loading { opacity: .55; pointer-events: none; }
+        .cart-btn.done    { background: #4eb060 !important; color: #fff !important; }
+    </style>
+</head>
+
+<body>
+
+<!-- Toast -->
+<div id="soap-toast">
+    <div class="t-label" id="toast-label">SOAP</div>
+    <div class="t-msg"   id="toast-msg"></div>
+</div>
+
+<!-- SOAP Log toggle -->
+<button id="soap-log-btn" onclick="toggleLog()">📋 SOAP Log</button>
+<div id="soap-log-panel">
+    <div id="soap-log-content"><span class="log-title">SOAP XML Communication Log</span>\n</div>
+</div>
+
+<!-- ── NAV ───────────────────────────────────────── -->
+<nav class="navigation">
+    <a href="index.html" class="logo"><span>e</span>Grocery</a>
+    <ul class="menu">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="#category">Categories</a></li>
+        <li><a href="#Popular-product">Our Product</a></li>
+        <li><a href="#download-app">Our App</a></li>
+    </ul>
+    <div class="right-nav">
+        <a href="#" class="like">
+            <i class="far fa-heart"></i>
+            <span id="like-count">0</span>
+        </a>
+        <a href="#" class="cart">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="cart-count">0</span>
+        </a>
+    </div>
+</nav>
+
+<!-- ── BANNER ─────────────────────────────────────── -->
+<section id="search-banner">
+    <div class="search-banner-text">
+        <h1>Order Your daily Groceries</h1>
+        <strong>#Free Delivery</strong>
+        <form action="" class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-input" placeholder="Search your daily groceries" name="search" required>
+            <input type="submit" class="search-btn" value="Search">
+        </form>
+    </div>
+</section>
+
+<!-- ── CATEGORIES ─────────────────────────────────── -->
+<section id="category">
+    <div class="category-heading">
+        <h2>category</h2>
+        <span>All</span>
+    </div>
+    <div class="category-container">
+        <a href="#" class="category-box">
+            <img src="https://i.pinimg.com/736x/2f/5d/12/2f5d12cacead7f629949861f1e5dd632.jpg" alt="fish">
+            <span>Fish &amp; Meat</span>
+        </a>
+        <a href="#" class="category-box">
+            <img src="https://i0.wp.com/jojotastic.com/wp-content/uploads/2020/05/pantry-staples-jojotastic-6.jpg?resize=625%2C830&ssl=1" alt="Pantry">
+            <span>Pantry staples</span>
+        </a>
+        <a href="#" class="category-box">
+            <img src="https://cdn.loveandlemons.com/wp-content/uploads/2021/09/how-to-make-vegetable-broth.jpg" alt="vegetables">
+            <span>Vegetables</span>
+        </a>
+        <a href="#" class="category-box">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNR4n7n7qBVAgtOgNJpmrYUOgqe_Bx8Bj2AQ&s" alt="Fruits">
+            <span>Fruits</span>
+        </a>
+        <a href="#" class="category-box">
+            <img src="https://img.freepik.com/free-photo/view-allergens-commonly-found-dairy_23-2150170319.jpg?semt=ais_hybrid&w=740" alt="Dairy">
+            <span>Dairy Products</span>
+        </a>
+    </div>
+</section>
+
+<!-- ── PRODUCTS ────────────────────────────────────── -->
+<section id="Popular-product">
+    <div class="Product-heading">
+        <h3>Popular product</h3>
+        <span>All</span>
+    </div>
+    <div class="product-container">
+
+        <div class="product-box">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg9dWtB64x2W-vjDvbOa14wop1AXDqvwvArg&s" alt="apple">
+            <strong>Apple</strong>
+            <span class="quantity">1 KG</span>
+            <span class="Price">200 rupee</span>
+            <a href="#" class="cart-btn"
+               data-id="prod-001" data-name="Apple" data-price="200">
+                <i class="fas fa-shopping-bag"></i> Add to cart
+            </a>
+            <a href="#" class="like-btn"><i class="far fa-heart"></i></a>
+        </div>
+
+        <div class="product-box">
+            <img src="https://m.media-amazon.com/images/I/81dnQAFzn-L.jpg" alt="Chilli">
+            <strong>Chilli</strong>
+            <span class="quantity">1 KG</span>
+            <span class="Price">50 rupee</span>
+            <a href="#" class="cart-btn"
+               data-id="prod-002" data-name="Chilli" data-price="50">
+                <i class="fas fa-shopping-bag"></i> Add to cart
+            </a>
+            <a href="#" class="like-btn"><i class="far fa-heart"></i></a>
+        </div>
+
+        <div class="product-box">
+            <img src="https://4.imimg.com/data4/GQ/RU/ANDROID-53192496/product-500x500.jpeg" alt="Rice">
+            <strong>Rice</strong>
+            <span class="quantity">1 KG</span>
+            <span class="Price">500 rupee</span>
+            <a href="#" class="cart-btn"
+               data-id="prod-003" data-name="Rice" data-price="500">
+                <i class="fas fa-shopping-bag"></i> Add to cart
+            </a>
+            <a href="#" class="like-btn"><i class="far fa-heart"></i></a>
+        </div>
+
+        <div class="product-box">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZAIajfcJVOXazXMYOAiif0kiYMXo4sXbObg&s" alt="Paneer">
+            <strong>Paneer</strong>
+            <span class="quantity">1 KG</span>
+            <span class="Price">200 rupee</span>
+            <a href="#" class="cart-btn"
+               data-id="prod-004" data-name="Paneer" data-price="200">
+                <i class="fas fa-shopping-bag"></i> Add to cart
+            </a>
+            <a href="#" class="like-btn"><i class="far fa-heart"></i></a>
+        </div>
+
+        <div class="product-box">
+            <img src="https://5.imimg.com/data5/IM/BC/MY-5141831/potato-wafers.jpg" alt="Chips">
+            <strong>Chips</strong>
+            <span class="quantity">1 KG</span>
+            <span class="Price">200 rupee</span>
+            <a href="#" class="cart-btn"
+               data-id="prod-005" data-name="Chips" data-price="200">
+                <i class="fas fa-shopping-bag"></i> Add to cart
+            </a>
+            <a href="#" class="like-btn"><i class="far fa-heart"></i></a>
+        </div>
+
+        <div class="product-box">
+            <img src="https://www.shutterstock.com/image-photo/fresh-broccoli-isolated-on-white-600nw-2545307315.jpg" alt="Broccoli">
+            <strong>Broccoli</strong>
+            <span class="quantity">1 KG</span>
+            <span class="Price">100 rupee</span>
+            <a href="#" class="cart-btn"
+               data-id="prod-006" data-name="Broccoli" data-price="100">
+                <i class="fas fa-shopping-bag"></i> Add to cart
+            </a>
+            <a href="#" class="like-btn"><i class="far fa-heart"></i></a>
+        </div>
+
+    </div>
+</section>
+
+<!-- ── DOWNLOAD APP ───────────────────────────────── -->
+<section id="download-app">
+    <div class="app-img">
+        <img src="https://cdnemc.elitemcommerce.com/wp-content/uploads/2019/08/Grocery.png">
+    </div>
+    <div class="download-app-text">
+        <strong>Download App</strong>
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Amet voluptatem architecto quos omnis debitis totam, atque perferendis quasi cumque.</p>
+        <div class="download-btns">
+            <a href="#">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Download_on_the_App_Store_RGB_blk.svg/1280px-Download_on_the_App_Store_RGB_blk.svg.png" alt="App Store">
+                <img src="https://cdn.pixabay.com/photo/2021/09/22/16/07/google-play-6647242_1280.png" alt="Play Store">
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────── -->
+<footer>
+    <div class="footer-container">
+        <div class="footer-logo">
+            <a href="#"><span>e</span>Grocery</a>
+            <div class="footer-social">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+        <div class="footer-links">
+            <strong>Product</strong>
+            <ul><a href="#">Vegetables</a></ul>
+            <ul><a href="#">Popular</a></ul>
+            <ul><a href="#">New</a></ul>
+            <ul><a href="#">Category</a></ul>
+        </div>
+        <div class="footer-links">
+            <strong>Category</strong>
+            <ul><a href="#">Baby products</a></ul>
+            <ul><a href="#">Meat</a></ul>
+            <ul><a href="#">Medicine</a></ul>
+            <ul><a href="#">Dairy</a></ul>
+        </div>
+        <div class="footer-links">
+            <strong>Contact</strong>
+            <ul><a href="#">Phone: 9571050662, 9303979370</a></ul>
+            <ul><a href="#">Email: rahulgoyal56557@gmail.com</a></ul>
+        </div>
+    </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════
+     SOAP CLIENT  –  Pure JavaScript + XML
+     Calls the Python soap_server.py at localhost:8080
+     ═══════════════════════════════════════════════════════ -->
+<script>
+"use strict";
+
+/* ── Config ─────────────────────────────────────── */
+const SOAP_ENDPOINT = "http://localhost:8080/soap";
+let SESSION_ID = localStorage.getItem("sessionId");
+
+if (!SESSION_ID) {
+    SESSION_ID = "session-" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("sessionId", SESSION_ID);
+}
+const NS_TG         = "http://egrocery.com/cart";
+
+/* ── Cart state ─────────────────────────────────── */
+let cartTotal = 0;
+
+/* ── Utility: build SOAP envelope ───────────────── */
+function buildEnvelope(bodyInner) {
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:tns="${NS_TG}">
+  <soap:Body>
+    ${bodyInner}
+  </soap:Body>
+</soap:Envelope>`;
+}
+
+/* ── Utility: parse XML text ─────────────────────── */
+function parseXML(xmlStr) {
+    return new DOMParser().parseFromString(xmlStr, "text/xml");
+}
+
+function getTag(doc, tag) {
+    let els = doc.getElementsByTagNameNS(NS_TG, tag);
+    if (!els.length) els = doc.getElementsByTagName(tag);
+    return els.length ? (els[0].textContent || "").trim() : "";
+}
+
+/* ── Core SOAP fetch ─────────────────────────────── */
+async function soapCall(action, bodyXML) {
+    const envelope = buildEnvelope(bodyXML);
+    appendLog("REQUEST", action, envelope);
+
+    const res = await fetch(SOAP_ENDPOINT, {
+        method:  "POST",
+        headers: {
+            "Content-Type": "text/xml; charset=utf-8",
+            "SOAPAction":   `"${NS_TG}/${action}"`,
+        },
+        body: envelope,
+    });
+
+    const text = await res.text();
+    appendLog("RESPONSE", action, text);
+    return parseXML(text);
+}
+
+/* ── Operation: AddToCart ────────────────────────── */
+async function addToCart(productId, productName, price, quantity = 1) {
+    const body = `
+    <tns:AddToCartRequest>
+      <tns:sessionId>${SESSION_ID}</tns:sessionId>
+      <tns:productId>${productId}</tns:productId>
+      <tns:productName>${productName}</tns:productName>
+      <tns:price>${price}</tns:price>
+      <tns:quantity>${quantity}</tns:quantity>
+    </tns:AddToCartRequest>`;
+
+    const doc = await soapCall("AddToCart", body);
+
+    const fault = doc.getElementsByTagName("faultstring")[0];
+    if (fault) throw new Error(fault.textContent);
+
+    return {
+        message:   getTag(doc, "message"),
+        cartCount: parseInt(getTag(doc, "cartTotal")) || 0,
+    };
+}
+
+/* ── Operation: GetCart ──────────────────────────── */
+async function getCart() {
+    const body = `
+    <tns:GetCartRequest>
+      <tns:sessionId>${SESSION_ID}</tns:sessionId>
+    </tns:GetCartRequest>`;
+
+    const doc = await soapCall("GetCart", body);
+    return {
+        totalItems: getTag(doc, "totalItems"),
+        totalPrice: getTag(doc, "totalPrice"),
+        items:      getTag(doc, "items"),
+    };
+}
+
+/* ── Operation: RemoveFromCart ───────────────────── */
+async function removeFromCart(productId) {
+    const body = `
+    <tns:RemoveFromCartRequest>
+      <tns:sessionId>${SESSION_ID}</tns:sessionId>
+      <tns:productId>${productId}</tns:productId>
+    </tns:RemoveFromCartRequest>`;
+
+    const doc = await soapCall("RemoveFromCart", body);
+    return {
+        success:   getTag(doc, "success"),
+        message:   getTag(doc, "message"),
+        cartTotal: parseInt(getTag(doc, "cartTotal")) || 0,
+    };
+}
+
+/* ── Toast helper ────────────────────────────────── */
+let toastTimer;
+function showToast(msg, isError = false) {
+    const toast = document.getElementById("soap-toast");
+    const label = document.getElementById("toast-label");
+    const body  = document.getElementById("toast-msg");
+    label.textContent = isError ? "SOAP Fault" : "SOAP Response";
+    body.textContent  = msg;
+    toast.classList.toggle("error", isError);
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+/* ── SOAP Log helpers ────────────────────────────── */
+function appendLog(dir, action, xml) {
+    const el  = document.getElementById("soap-log-content");
+    const cls = dir === "REQUEST" ? "log-req" : "log-res";
+    el.innerHTML +=
+        `<hr class="log-sep">` +
+        `<span class="${cls}">[${dir}] ${action}\n${escHtml(xml)}</span>\n`;
+    document.getElementById("soap-log-panel").scrollTop = 9999;
+}
+function escHtml(s) {
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function toggleLog() {
+    document.getElementById("soap-log-panel").classList.toggle("open");
+}
+
+/* ── Attach click handlers to every "Add to cart" btn ── */
+document.querySelectorAll(".cart-btn").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+        e.preventDefault();
+
+        const productId   = btn.dataset.id;
+        const productName = btn.dataset.name;
+        const price       = parseFloat(btn.dataset.price);
+
+        btn.classList.add("loading");
+
+        try {
+            const result = await addToCart(productId, productName, price, 1);
+
+            cartTotal = result.cartCount;
+            document.getElementById("cart-count").textContent = cartTotal;
+
+            btn.classList.remove("loading");
+            btn.classList.add("done");
+            btn.innerHTML = '<i class="fas fa-check"></i> Added';
+
+            showToast(result.message);
+
+            setTimeout(() => {
+                btn.classList.remove("done");
+                btn.innerHTML = '<i class="fas fa-shopping-bag"></i> Add to cart';
+            }, 2000);
+
+        } catch (err) {
+            btn.classList.remove("loading");
+            showToast("Error: " + err.message, true);
+            console.error("SOAP error:", err);
+        }
+    });
+});
+
+/* ── Like button counter (local only) ─────────────── */
+let likeCount = 0;
+document.querySelectorAll(".like-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        likeCount++;
+        document.getElementById("like-count").textContent = likeCount;
+        btn.style.color = "#ff6c57";
+    });
+});
+</script>
+
+</body>
+</html>
